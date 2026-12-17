@@ -1,0 +1,82 @@
+name: iOS Viewer
+
+# Builds the native iOS viewer (ios/) as an unsigned .ipa for sideloading
+# (Sideloadly, AltStore, ...), which sign it with the user's own Apple ID.
+# Independent of the other workflows; only runs for the ios-viewer branch or by hand.
+on:
+  push:
+    branches:
+      - ios-viewer
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-viewer.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-viewer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          echo "Using $latest"
+          sudo xcode-select -s "$latest/Contents/Developer"
+          xcodebuild -version
+
+      - name: Build (Release, generic iOS device, unsigned)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project TailRemoteViewer.xcodeproj \
+            -scheme TailRemoteViewer \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tee build.log
+          grep -E "warning:" build.log | sort -u || true
+
+      - name: Package unsigned .ipa
+        working-directory: ios
+        run: |
+          app=build/Build/Products/Release-iphoneos/TailRemoteViewer.app
+          test -d "$app"
+          rm -rf Payload TailRemoteViewer.ipa
+          mkdir Payload
+          cp -R "$app" Payload/
+          zip -qry TailRemoteViewer.ipa Payload
+          ls -l TailRemoteViewer.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TailRemoteViewer-ipa
+          path: ios/TailRemoteViewer.ipa
+          if-no-files-found: error
+
+      - name: Publish rolling prerelease (ios-viewer-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=ios-viewer-latest
+          gh release delete "$tag" --cleanup-tag --yes -R "$GITHUB_REPOSITORY" || true
+          git push origin ":refs/tags/$tag" || true
+          gh release create "$tag" ios/TailRemoteViewer.ipa \
+            -R "$GITHUB_REPOSITORY" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "TailRemote iOS Viewer (latest build)" \
+            --notes "Unsigned build of the iOS viewer from ${GITHUB_SHA::7}. Install it with Sideloadly or AltStore using your Apple ID; see ios/README.md."
