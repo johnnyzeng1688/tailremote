@@ -1,0 +1,341 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		E0FB348191032FB8EE7DE5D9 /* TailRemoteViewerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3059026C8E77484DEBB3078F /* TailRemoteViewerApp.swift */; };
+		555420640A5791443169CB6C /* HostListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 935F8CC48E500FE0F11DE4E4 /* HostListView.swift */; };
+		E97EAC88710DF8DB284C0555 /* HostStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ACE1094EFB072223BC41CA5 /* HostStore.swift */; };
+		7CEEBB36CE7DDAD16C857518 /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A500103FAD029FACDAF46CF1 /* QRScannerView.swift */; };
+		55AD5F4055474C6FCF73A6C2 /* KeyCaptureField.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53FBCC89E9D749DD0CE167A /* KeyCaptureField.swift */; };
+		209C2229D8E9810A353A6142 /* KeyCodes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B1074A6D7218458FD4E7374 /* KeyCodes.swift */; };
+		EEAA894371983C2653A17D9A /* RemoteInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 705326DE5BE5DD74400BAE91 /* RemoteInput.swift */; };
+		D217E8F5D3FCBD8B2171E64E /* KeyBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B73CCB64761D668B8AE493BF /* KeyBarView.swift */; };
+		380C6D2317E43B8FD55126F5 /* ViewerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 775DEBC698A3CE5F72231775 /* ViewerModel.swift */; };
+		1A31D2E456365505C1D5B9A9 /* ViewerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D247885026F1784FF6A6FB32 /* ViewerScreen.swift */; };
+		B42E3805CB3F5B07F31632FB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 169D568C373016A4548F39CC /* Assets.xcassets */; };
+		2E26A4DD380A518983184E03 /* bridge.js in Resources */ = {isa = PBXBuildFile; fileRef = 8758ADA7DFEE8F296DE61244 /* bridge.js */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		996AD237BC284D463E664FFE /* TailRemoteViewer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TailRemoteViewer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3059026C8E77484DEBB3078F /* TailRemoteViewerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TailRemoteViewerApp.swift; sourceTree = "<group>"; };
+		C4F46811D19F78A885C051C3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		169D568C373016A4548F39CC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		935F8CC48E500FE0F11DE4E4 /* HostListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostListView.swift; sourceTree = "<group>"; };
+		7ACE1094EFB072223BC41CA5 /* HostStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostStore.swift; sourceTree = "<group>"; };
+		A500103FAD029FACDAF46CF1 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
+		B53FBCC89E9D749DD0CE167A /* KeyCaptureField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyCaptureField.swift; sourceTree = "<group>"; };
+		1B1074A6D7218458FD4E7374 /* KeyCodes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyCodes.swift; sourceTree = "<group>"; };
+		705326DE5BE5DD74400BAE91 /* RemoteInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteInput.swift; sourceTree = "<group>"; };
+		B73CCB64761D668B8AE493BF /* KeyBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyBarView.swift; sourceTree = "<group>"; };
+		775DEBC698A3CE5F72231775 /* ViewerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewerModel.swift; sourceTree = "<group>"; };
+		D247885026F1784FF6A6FB32 /* ViewerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewerScreen.swift; sourceTree = "<group>"; };
+		8758ADA7DFEE8F296DE61244 /* bridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = bridge.js; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4FCBC29864E7C7752B7E193F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2B731CEFC6751AAE0EC69B98 = {
+			isa = PBXGroup;
+			children = (
+				BB5D8E872B7D45C0EFD70B64 /* TailRemoteViewer */,
+				86024CAD1E83101D97359D73 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		86024CAD1E83101D97359D73 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				996AD237BC284D463E664FFE /* TailRemoteViewer.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BB5D8E872B7D45C0EFD70B64 /* TailRemoteViewer */ = {
+			isa = PBXGroup;
+			children = (
+				D19D1808C083AC4C03ACA579 /* Hosts */,
+				AAD1C13C59AC3289473E38DF /* Input */,
+				BFA8890C5DF4E6540624FF00 /* Viewer */,
+				887A6F90336FF23D95C3914B /* Resources */,
+				3059026C8E77484DEBB3078F /* TailRemoteViewerApp.swift */,
+				C4F46811D19F78A885C051C3 /* Info.plist */,
+				169D568C373016A4548F39CC /* Assets.xcassets */,
+			);
+			path = TailRemoteViewer;
+			sourceTree = "<group>";
+		};
+		D19D1808C083AC4C03ACA579 /* Hosts */ = {
+			isa = PBXGroup;
+			children = (
+				935F8CC48E500FE0F11DE4E4 /* HostListView.swift */,
+				7ACE1094EFB072223BC41CA5 /* HostStore.swift */,
+				A500103FAD029FACDAF46CF1 /* QRScannerView.swift */,
+			);
+			path = Hosts;
+			sourceTree = "<group>";
+		};
+		AAD1C13C59AC3289473E38DF /* Input */ = {
+			isa = PBXGroup;
+			children = (
+				B53FBCC89E9D749DD0CE167A /* KeyCaptureField.swift */,
+				1B1074A6D7218458FD4E7374 /* KeyCodes.swift */,
+				705326DE5BE5DD74400BAE91 /* RemoteInput.swift */,
+			);
+			path = Input;
+			sourceTree = "<group>";
+		};
+		BFA8890C5DF4E6540624FF00 /* Viewer */ = {
+			isa = PBXGroup;
+			children = (
+				B73CCB64761D668B8AE493BF /* KeyBarView.swift */,
+				775DEBC698A3CE5F72231775 /* ViewerModel.swift */,
+				D247885026F1784FF6A6FB32 /* ViewerScreen.swift */,
+			);
+			path = Viewer;
+			sourceTree = "<group>";
+		};
+		887A6F90336FF23D95C3914B /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8758ADA7DFEE8F296DE61244 /* bridge.js */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D /* TailRemoteViewer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5054258FE252208FEB8093CA /* Build configuration list for PBXNativeTarget "TailRemoteViewer" */;
+			buildPhases = (
+				C197A1D4E0DE673615AC32CB /* Sources */,
+				4FCBC29864E7C7752B7E193F /* Frameworks */,
+				8A6A452CEE30B0908A47D41D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TailRemoteViewer;
+			productName = TailRemoteViewer;
+			productReference = 996AD237BC284D463E664FFE /* TailRemoteViewer.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					42AEFBAE01D2DFD981F7DA7D = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 946392D46B65BE2E368A0D3B /* Build configuration list for PBXProject "TailRemoteViewer" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 2B731CEFC6751AAE0EC69B98;
+			productRefGroup = 86024CAD1E83101D97359D73 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D /* TailRemoteViewer */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8A6A452CEE30B0908A47D41D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B42E3805CB3F5B07F31632FB /* Assets.xcassets in Resources */,
+				2E26A4DD380A518983184E03 /* bridge.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C197A1D4E0DE673615AC32CB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E0FB348191032FB8EE7DE5D9 /* TailRemoteViewerApp.swift in Sources */,
+				555420640A5791443169CB6C /* HostListView.swift in Sources */,
+				E97EAC88710DF8DB284C0555 /* HostStore.swift in Sources */,
+				7CEEBB36CE7DDAD16C857518 /* QRScannerView.swift in Sources */,
+				55AD5F4055474C6FCF73A6C2 /* KeyCaptureField.swift in Sources */,
+				209C2229D8E9810A353A6142 /* KeyCodes.swift in Sources */,
+				EEAA894371983C2653A17D9A /* RemoteInput.swift in Sources */,
+				D217E8F5D3FCBD8B2171E64E /* KeyBarView.swift in Sources */,
+				380C6D2317E43B8FD55126F5 /* ViewerModel.swift in Sources */,
+				1A31D2E456365505C1D5B9A9 /* ViewerScreen.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		39449EDF7B151AF1BDA56BF2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		453FF012BC101FA2B9706FEF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		278C5A3EB8F05FE39E171C50 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TailRemoteViewer/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.tailremote.viewer;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1AD3193D2AA82BB342AF9019 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TailRemoteViewer/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.tailremote.viewer;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		946392D46B65BE2E368A0D3B /* Build configuration list for PBXProject "TailRemoteViewer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				39449EDF7B151AF1BDA56BF2 /* Debug */,
+				453FF012BC101FA2B9706FEF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5054258FE252208FEB8093CA /* Build configuration list for PBXNativeTarget "TailRemoteViewer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				278C5A3EB8F05FE39E171C50 /* Debug */,
+				1AD3193D2AA82BB342AF9019 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
