@@ -24,29 +24,51 @@ or Linux).
 - **Several displays:** the display button in the bottom bar lists the host's screens and
   switches between them.
 
-Requirements: iOS 17 or later, Xcode 15 or later.
+Requirements: iOS 17 or later. No Xcode needed: GitHub Actions builds the app.
 
-## Build, sign and install
+## Install without Xcode (Windows or Mac)
+
+Every push to the `ios-viewer` branch builds an unsigned `.ipa` in GitHub Actions
+(`.github/workflows/ios-viewer.yml`). You sign it with your own Apple ID when you sideload it.
+
+1. **Download the app:**
+   [TailRemoteViewer.ipa](https://github.com/johnnyzeng1688/tailremote/releases/download/ios-viewer-latest/TailRemoteViewer.ipa)
+   (from the rolling `ios-viewer-latest` prerelease). Each workflow run also keeps a copy as an
+   artifact.
+2. **Install Sideloadly** from <https://sideloadly.io>. On Windows, also install iTunes and
+   iCloud from Apple's website (not the Microsoft Store versions), because Sideloadly needs
+   their drivers.
+3. Connect the iPhone by USB, unlock it and tap **Trust** if asked.
+4. In Sideloadly, drag in `TailRemoteViewer.ipa`, pick your iPhone, enter your Apple ID and
+   click **Start**. Sign in with the Apple ID password (and the 2FA code if asked). A free
+   Apple ID works. If Sideloadly complains that the bundle id is taken, set a custom one in its
+   Advanced Options, for example `com.yourname.tailremote.viewer`.
+5. **Turn on Developer Mode** on the iPhone: *Settings › Privacy & Security › Developer Mode*,
+   then restart when asked. The switch only appears after an app has been sideloaded once.
+6. **Trust the developer profile:** *Settings › General › VPN & Device Management*, tap your
+   Apple ID under Developer App, then tap **Trust**.
+7. Open TailRemote from the Home Screen.
+
+With a free Apple ID the app stops launching after **7 days**. Run Sideloadly again with the same
+`.ipa` to re-sign it (your saved hosts are kept). Sideloadly can also refresh it automatically
+over Wi-Fi while its helper runs. A paid Apple Developer account extends this to a year. AltStore
+or SideStore work the same way if you prefer them.
+
+## Alternative: build with Xcode (Mac)
+
+Requires Xcode 15 or later.
 
 1. Open `ios/TailRemoteViewer.xcodeproj` in Xcode.
-2. In the project navigator select **TailRemoteViewer** (the blue project icon), then the
-   **TailRemoteViewer** target, then **Signing & Capabilities**.
-3. Keep **Automatically manage signing** checked and pick your **Team**. A free Personal Team
-   from your Apple ID works. If you have not added your Apple ID yet, use
-   *Xcode › Settings › Accounts › +*.
-4. Change **Bundle Identifier** from `com.example.tailremote.viewer` to something only you use,
-   for example `com.yourname.tailremote.viewer`. Apple IDs can't share bundle ids, so Xcode
-   shows a signing error until you change it.
-5. Plug in your iPhone (or pair it over Wi-Fi), unlock it and tap **Trust** if asked. On the
-   iPhone, turn on *Settings › Privacy & Security › Developer Mode* and restart when prompted
-   (the switch shows up after the phone has been connected to Xcode once).
-6. Choose your iPhone as the run destination in the Xcode toolbar and press **Run** (⌘R).
-7. The first time, iOS will refuse to open an app from an unknown developer. Go to
-   *Settings › General › VPN & Device Management*, tap your Apple ID under Developer App and
-   tap **Trust**. Then open TailRemote from the Home Screen.
+2. Select the **TailRemoteViewer** project, then the **TailRemoteViewer** target, then
+   **Signing & Capabilities**.
+3. Keep **Automatically manage signing** checked and pick your **Team** (*Xcode › Settings ›
+   Accounts* to add your Apple ID; a free Personal Team works).
+4. Change **Bundle Identifier** from `com.example.tailremote.viewer` to one only you use.
+5. Connect the iPhone, enable Developer Mode on it (see above), choose it as the run destination
+   and press **Run** (⌘R).
+6. Trust the developer profile in *Settings › General › VPN & Device Management* the first time.
 
-Apps signed with a free Personal Team stop launching after 7 days. Press Run in Xcode again to
-renew it. A paid Apple Developer membership extends this to a year.
+The same 7-day limit applies to free Personal Team builds; press Run again to renew.
 
 ## Connecting
 
