@@ -29,7 +29,7 @@ jobs:
     runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Select Xcode
         run: |
@@ -66,7 +66,7 @@ jobs:
           zip -qry TailRemoteViewer.ipa Payload
           ls -l TailRemoteViewer.ipa
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: TailRemoteViewer-ipa
           path: ios/TailRemoteViewer.ipa
