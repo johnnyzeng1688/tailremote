@@ -9,6 +9,7 @@ on:
       - ios-viewer
     paths:
       - 'ios/**'
+      - 'web/i18n/zh-Hans.json'
       - '.github/workflows/ios-viewer.yml'
   workflow_dispatch:
     inputs:
@@ -18,7 +19,7 @@ on:
         default: macos-15-intel
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ios-viewer-${{ github.ref }}
@@ -66,11 +67,67 @@ jobs:
           zip -qry TailRemoteViewer.ipa Payload
           ls -l TailRemoteViewer.ipa
 
+      - name: Check version and languages in the .ipa
+        working-directory: ios
+        run: |
+          app=Payload/TailRemoteViewer.app
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist"
+          test -f "$app/zh-Hans.lproj/Localizable.strings"
+          test -f "$app/en.lproj/Localizable.strings"
+          test -f "$app/zh-Hans.json"
+
       - uses: actions/upload-artifact@v6
         with:
           name: TailRemoteViewer-ipa
           path: ios/TailRemoteViewer.ipa
           if-no-files-found: error
+
+  test:
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Bridge script tests
+        run: node --test ios/ScriptTests/*.test.mjs
+
+      - name: Select Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$latest/Contents/Developer"
+          xcodebuild -version
+
+      - name: Unit and reconnect tests (iOS Simulator)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          id=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          found = [(r, d["name"], d["udid"]) for r, ds in json.load(sys.stdin)["devices"].items()
+                   if "iOS" in r for d in ds if d["name"].startswith("iPhone")]
+          print(max(found)[2])')
+          xcodebuild test \
+            -project TailRemoteViewer.xcodeproj \
+            -scheme TailRemoteViewer \
+            -destination "id=$id" \
+            -derivedDataPath build | tee test.log | grep -E "error:|Test [Cc]ase|Executed|\*\* TEST"
+
+      - name: Show the log of a failed test run
+        if: failure()
+        run: tail -150 ios/test.log || true
+
+  publish:
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: TailRemoteViewer-ipa
+          path: ios
 
       - name: Publish rolling prerelease (ios-viewer-latest)
         env:

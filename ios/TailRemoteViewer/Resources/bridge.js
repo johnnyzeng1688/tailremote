@@ -10,6 +10,103 @@
   const encoder = new TextEncoder();
   const inputChannels = [];
 
+  // Set by the native app just before this script: page language, bundled translations.
+  const config = window.__trNativeConfig || {};
+  delete window.__trNativeConfig;
+
+  // The page picks its language from navigator.languages (web/i18n.js). Show it the app's.
+  if (config.language) {
+    for (const [name, value] of [['language', config.language], ['languages', Object.freeze([config.language])]]) {
+      try {
+        Object.defineProperty(Navigator.prototype, name, { configurable: true, get: () => value });
+      } catch {}
+    }
+  }
+
+  const nativeFetch = window.fetch.bind(window);
+  const PACK_WAIT_MS = 1500;
+  let authRun = null;
+  let authGeneration = 0;
+
+  function askNative(message) {
+    try {
+      const handler = window.webkit?.messageHandlers?.trAuth;
+      return handler ? Promise.resolve(handler.postMessage(message)).catch(() => null) : Promise.resolve(null);
+    } catch {
+      return Promise.resolve(null);
+    }
+  }
+
+  // Signs in with the token the app remembers for this host. The app never offers a
+  // refused token again; the bound here is only a backstop.
+  async function signIn() {
+    let token = await askNative({ type: 'next' });
+    for (let attempt = 0; attempt < 2 && typeof token === 'string' && token; attempt++) {
+      let status = 0;
+      try {
+        const response = await nativeFetch('/api/auth', {
+          method: 'POST',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token }),
+        });
+        status = response.status;
+      } catch {}
+      const next = await askNative({ type: 'result', token, status });
+      if (status >= 200 && status < 300) {
+        authGeneration++;
+        return true;
+      }
+      token = next;
+    }
+    return false;
+  }
+
+  // The page's own token form: remember a token the host accepted, and translate the
+  // host's English error for one it did not.
+  async function pageSignIn(input, init) {
+    const response = await nativeFetch(input, init);
+    if (response.ok) {
+      authGeneration++;
+      try {
+        const { token } = JSON.parse(init.body);
+        if (typeof token === 'string' && token) askNative({ type: 'typed', token });
+      } catch {}
+      return response;
+    }
+    const error = config.authErrors?.[response.status];
+    if (!error) return response;
+    return new Response(JSON.stringify({ error, authRequired: true }), {
+      status: response.status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  // Translations normally come from a CDN that matches the host's version. Fall back to
+  // the copy in the app when the phone can't reach it, e.g. on a LAN without internet.
+  function fetchPack(input, init) {
+    const bundled = () => new Response(JSON.stringify(config.pack), { headers: { 'Content-Type': 'application/json' } });
+    const remote = nativeFetch(input, init).then((r) => (r.ok ? r : bundled()), bundled);
+    return Promise.race([remote, new Promise((resolve) => setTimeout(() => resolve(bundled()), PACK_WAIT_MS))]);
+  }
+
+  window.fetch = async function (input, init) {
+    if (typeof input !== 'string') return nativeFetch(input, init);
+    if (config.pack && config.packName && input.split('?')[0].endsWith('/' + config.packName + '.json')) {
+      return fetchPack(input, init);
+    }
+    if (!input.startsWith('/api/')) return nativeFetch(input, init);
+    if (input === '/api/auth') return pageSignIn(input, init);
+    const generation = authGeneration;
+    const response = await nativeFetch(input, init);
+    if (response.status !== 401) return response;
+    if (authGeneration === generation) {
+      authRun ??= signIn().finally(() => { authRun = null; });
+      if (!(await authRun)) return response;
+    }
+    return nativeFetch(input, init); // once; a second 401 goes to the page
+  };
+
   function post(message) {
     try {
       window.webkit?.messageHandlers?.trNative?.postMessage(message);
@@ -93,7 +190,7 @@
   }
 
   async function status() {
-    const response = await fetch('/api/status', { cache: 'no-store' });
+    const response = await window.fetch('/api/status', { cache: 'no-store' });
     if (!response.ok) throw new Error('status ' + response.status);
     const data = await response.json();
     const displays = Array.isArray(data.displays) ? data.displays : [];

@@ -19,6 +19,13 @@
 		1A31D2E456365505C1D5B9A9 /* ViewerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D247885026F1784FF6A6FB32 /* ViewerScreen.swift */; };
 		B42E3805CB3F5B07F31632FB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 169D568C373016A4548F39CC /* Assets.xcassets */; };
 		2E26A4DD380A518983184E03 /* bridge.js in Resources */ = {isa = PBXBuildFile; fileRef = 8758ADA7DFEE8F296DE61244 /* bridge.js */; };
+		2F1D0C98A2D97A0036210637 /* TokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB297D8F92C3CF176EC05B41 /* TokenStore.swift */; };
+		41D6B5A8863F1C4B364C2C80 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDFC2C449859AE7E9251A313 /* AppLanguage.swift */; };
+		0EB9CC8501581D137A3D3AD1 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = C2FD79F5C277ECA0F1415A4D /* Localizable.strings */; };
+		C22D246742DB961B7AA5D321 /* zh-Hans.json in Resources */ = {isa = PBXBuildFile; fileRef = C55C900B94F43D1733919FC3 /* zh-Hans.json */; };
+		A7010AC96ABF1389D424E6F0 /* MockHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B39B2F746D9BC6D65AF839B /* MockHost.swift */; };
+		492B071F0C19D0D684781A1A /* ReconnectTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9568B3E76CD1661FDF3196A5 /* ReconnectTests.swift */; };
+		734F72F4055823E202480B41 /* TokenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD12C990FAF286D59548C686 /* TokenTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +43,15 @@
 		775DEBC698A3CE5F72231775 /* ViewerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewerModel.swift; sourceTree = "<group>"; };
 		D247885026F1784FF6A6FB32 /* ViewerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewerScreen.swift; sourceTree = "<group>"; };
 		8758ADA7DFEE8F296DE61244 /* bridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = bridge.js; sourceTree = "<group>"; };
+		AB297D8F92C3CF176EC05B41 /* TokenStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TokenStore.swift"; path = "TokenStore.swift"; sourceTree = "<group>"; };
+		DDFC2C449859AE7E9251A313 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AppLanguage.swift"; path = "AppLanguage.swift"; sourceTree = "<group>"; };
+		9BA3799F391BDCAAAAE90C40 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		6892A9B89F5610D21981E436 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "en.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		C55C900B94F43D1733919FC3 /* zh-Hans.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "zh-Hans.json"; path = "../web/i18n/zh-Hans.json"; sourceTree = SOURCE_ROOT; };
+		7B39B2F746D9BC6D65AF839B /* MockHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MockHost.swift"; path = "MockHost.swift"; sourceTree = "<group>"; };
+		9568B3E76CD1661FDF3196A5 /* ReconnectTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ReconnectTests.swift"; path = "ReconnectTests.swift"; sourceTree = "<group>"; };
+		AD12C990FAF286D59548C686 /* TokenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TokenTests.swift"; path = "TokenTests.swift"; sourceTree = "<group>"; };
+		CF6025B46A91906C7A39466F /* TailRemoteViewerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TailRemoteViewerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,6 +68,7 @@
 		2B731CEFC6751AAE0EC69B98 = {
 			isa = PBXGroup;
 			children = (
+				A0937472EE5878FA82CB0F7E /* TailRemoteViewerTests */,
 				BB5D8E872B7D45C0EFD70B64 /* TailRemoteViewer */,
 				86024CAD1E83101D97359D73 /* Products */,
 			);
@@ -61,6 +78,7 @@
 			isa = PBXGroup;
 			children = (
 				996AD237BC284D463E664FFE /* TailRemoteViewer.app */,
+				CF6025B46A91906C7A39466F,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -75,6 +93,7 @@
 				3059026C8E77484DEBB3078F /* TailRemoteViewerApp.swift */,
 				C4F46811D19F78A885C051C3 /* Info.plist */,
 				169D568C373016A4548F39CC /* Assets.xcassets */,
+				C3E5D0DE158EB76FF557F605,
 			);
 			path = TailRemoteViewer;
 			sourceTree = "<group>";
@@ -85,6 +104,7 @@
 				935F8CC48E500FE0F11DE4E4 /* HostListView.swift */,
 				7ACE1094EFB072223BC41CA5 /* HostStore.swift */,
 				A500103FAD029FACDAF46CF1 /* QRScannerView.swift */,
+				AB297D8F92C3CF176EC05B41,
 			);
 			path = Hosts;
 			sourceTree = "<group>";
@@ -113,8 +133,28 @@
 			isa = PBXGroup;
 			children = (
 				8758ADA7DFEE8F296DE61244 /* bridge.js */,
+				C55C900B94F43D1733919FC3,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		C3E5D0DE158EB76FF557F605 /* Localization */ = {
+			isa = PBXGroup;
+			children = (
+				DDFC2C449859AE7E9251A313,
+				C2FD79F5C277ECA0F1415A4D,
+			);
+			path = Localization;
+			sourceTree = "<group>";
+		};
+		A0937472EE5878FA82CB0F7E /* TailRemoteViewerTests */ = {
+			isa = PBXGroup;
+			children = (
+				7B39B2F746D9BC6D65AF839B,
+				9568B3E76CD1661FDF3196A5,
+				AD12C990FAF286D59548C686,
+			);
+			path = TailRemoteViewerTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -137,7 +177,53 @@
 			productReference = 996AD237BC284D463E664FFE /* TailRemoteViewer.app */;
 			productType = "com.apple.product-type.application";
 		};
+		C706FA839F4C1F2316B35783 /* TailRemoteViewerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DB07B1857F8F9117E0263EFC;
+			buildPhases = (
+				A8330B88427318CB14E63480 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1EAFF40962D3747EF06406D9,
+			);
+			name = TailRemoteViewerTests;
+			productName = TailRemoteViewerTests;
+			productReference = CF6025B46A91906C7A39466F;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
+
+/* Begin PBXContainerItemProxy section */
+		A7EA9DDEC5FF2CFD1F5EE5B0 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 42AEFBAE01D2DFD981F7DA7D;
+			remoteInfo = TailRemoteViewer;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		1EAFF40962D3747EF06406D9 = {
+			isa = PBXTargetDependency;
+			target = 42AEFBAE01D2DFD981F7DA7D /* TailRemoteViewer */;
+			targetProxy = A7EA9DDEC5FF2CFD1F5EE5B0;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		C2FD79F5C277ECA0F1415A4D /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				9BA3799F391BDCAAAAE90C40 /* zh-Hans */,
+				6892A9B89F5610D21981E436 /* en */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin PBXProject section */
 		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
@@ -154,11 +240,12 @@
 			};
 			buildConfigurationList = 946392D46B65BE2E368A0D3B /* Build configuration list for PBXProject "TailRemoteViewer" */;
 			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = en;
+			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
+				"zh-Hans",
 			);
 			mainGroup = 2B731CEFC6751AAE0EC69B98;
 			productRefGroup = 86024CAD1E83101D97359D73 /* Products */;
@@ -166,6 +253,7 @@
 			projectRoot = "";
 			targets = (
 				42AEFBAE01D2DFD981F7DA7D /* TailRemoteViewer */,
+				C706FA839F4C1F2316B35783 /* TailRemoteViewerTests */,
 			);
 		};
 /* End PBXProject section */
@@ -175,6 +263,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0EB9CC8501581D137A3D3AD1,
+				C22D246742DB961B7AA5D321,
 				B42E3805CB3F5B07F31632FB /* Assets.xcassets in Resources */,
 				2E26A4DD380A518983184E03 /* bridge.js in Resources */,
 			);
@@ -187,6 +277,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2F1D0C98A2D97A0036210637,
+				41D6B5A8863F1C4B364C2C80,
 				E0FB348191032FB8EE7DE5D9 /* TailRemoteViewerApp.swift in Sources */,
 				555420640A5791443169CB6C /* HostListView.swift in Sources */,
 				E97EAC88710DF8DB284C0555 /* HostStore.swift in Sources */,
@@ -197,6 +289,16 @@
 				D217E8F5D3FCBD8B2171E64E /* KeyBarView.swift in Sources */,
 				380C6D2317E43B8FD55126F5 /* ViewerModel.swift in Sources */,
 				1A31D2E456365505C1D5B9A9 /* ViewerScreen.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A8330B88427318CB14E63480 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A7010AC96ABF1389D424E6F0,
+				492B071F0C19D0D684781A1A,
+				734F72F4055823E202480B41,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -268,7 +370,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -277,7 +379,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.tailremote.viewer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -294,7 +396,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -303,7 +405,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.tailremote.viewer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -311,6 +413,34 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		2CBCCF41243246C1CFBBF733 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.tailremote.viewer.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TailRemoteViewer.app/TailRemoteViewer";
+			};
+			name = Debug;
+		};
+		0CED08112E1A1E71378C3EDB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.tailremote.viewer.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TailRemoteViewer.app/TailRemoteViewer";
 			};
 			name = Release;
 		};
@@ -331,6 +461,15 @@
 			buildConfigurations = (
 				278C5A3EB8F05FE39E171C50 /* Debug */,
 				1AD3193D2AA82BB342AF9019 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DB07B1857F8F9117E0263EFC = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2CBCCF41243246C1CFBBF733 /* Debug */,
+				0CED08112E1A1E71378C3EDB /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

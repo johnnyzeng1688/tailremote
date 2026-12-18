@@ -35,6 +35,17 @@ enum ModifierKey: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Full key name for VoiceOver; these are proper names, the same in both languages.
+    func spokenName(platform: String) -> String {
+        let pc = platform == "windows" || platform == "linux"
+        switch self {
+        case .control: return "Control"
+        case .option: return pc ? "Alt" : "Option"
+        case .command: return platform == "windows" ? "Windows" : (platform == "linux" ? "Super" : "Command")
+        case .shift: return "Shift"
+        }
+    }
+
     /// Label for the key bar, adapted to the host platform reported by /api/status.
     func label(platform: String) -> String {
         let pc = platform == "windows" || platform == "linux"

@@ -14,8 +14,8 @@ struct RemoteDisplay: Identifiable, Hashable {
     var subtitle: String {
         var parts: [String] = []
         if width > 0 && height > 0 { parts.append("\(width) × \(height)") }
-        if primary { parts.append("Main") }
-        if isVirtual { parts.append("Virtual") }
+        if primary { parts.append(L("displays.primary")) }
+        if isVirtual { parts.append(L("displays.virtual")) }
         return parts.joined(separator: " · ")
     }
 }
@@ -35,21 +35,38 @@ final class ViewerModel: NSObject, ObservableObject {
     @Published private(set) var currentDisplayID = ""
     @Published private(set) var loadError: String?
     @Published private(set) var isLoading = true
+    /// Shown as an alert; the view clears it.
+    @Published var authNotice: TokenSession.Notice?
 
+    private let tokens: TokenSession
+    /// A token was scanned or pasted with the address and the first load hasn't begun yet.
+    private var hasNewToken: Bool
     private var inputChanges: AnyCancellable?
 
-    init(url: URL) {
-        startURL = url
-        origin = HostEntry.origin(of: url) ?? url
+    /// Login cookie names used by the hosts (macOS/Windows, Linux).
+    private static let authCookieNames: Set<String> = ["tr_direct", "tr_auth"]
+
+    init(url: URL, tokenStore: TokenStoring, language: AppLanguage = .saved()) {
+        let origin = HostEntry.origin(of: url) ?? url
+        let scanned = HostEntry.token(in: url)
+        self.origin = origin
+        // The token never goes into a page address; bridge.js posts it to /api/auth.
+        startURL = scanned == nil ? url : origin
+        hasNewToken = scanned != nil
+        tokens = TokenSession(origin: origin.absoluteString, scanned: scanned, store: tokenStore)
 
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.allowsAirPlayForMediaPlayback = false
-        config.websiteDataStore = .default() // keeps the host's auth cookie between launches
+        // Persistent store, but the host's login cookie has no expiry, so WebKit still drops
+        // it when the app's process ends. TokenSession signs in again when that happens.
+        config.websiteDataStore = .default()
         config.defaultWebpagePreferences.preferredContentMode = .mobile
 
         let controller = WKUserContentController()
+        controller.addUserScript(WKUserScript(source: Self.pageConfigScript(language),
+                                              injectionTime: .atDocumentStart, forMainFrameOnly: true))
         if let url = Bundle.main.url(forResource: "bridge", withExtension: "js"),
            let source = try? String(contentsOf: url, encoding: .utf8) {
             controller.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -71,6 +88,8 @@ final class ViewerModel: NSObject, ObservableObject {
 
         super.init()
         controller.add(WeakScriptHandler(self), name: "trNative")
+        controller.addScriptMessageHandler(WeakAuthHandler(self), contentWorld: .page, name: "trAuth")
+        tokens.onNotice = { [weak self] in self?.authNotice = $0 }
         webView.navigationDelegate = self
         webView.uiDelegate = self
         // Arguments are passed as real JS values (no string escaping needed).
@@ -83,12 +102,42 @@ final class ViewerModel: NSObject, ObservableObject {
 
     func start() {
         guard webView.url == nil else { return }
-        load(startURL)
+        guard hasNewToken else { load(startURL); return }
+        hasNewToken = false
+        // Drop any earlier login so the host checks the new token, and only a token it
+        // accepted gets saved.
+        let cookies = webView.configuration.websiteDataStore.httpCookieStore
+        Task {
+            for cookie in await cookies.allCookies()
+            where cookie.domain == origin.host && Self.authCookieNames.contains(cookie.name) {
+                await cookies.deleteCookie(cookie)
+            }
+            load(startURL)
+        }
+    }
+
+    /// Settings bridge.js reads before the page's own scripts run.
+    private static func pageConfigScript(_ language: AppLanguage) -> String {
+        var config: [String: Any] = ["language": language.webTag]
+        if language != .english {
+            config["authErrors"] = [
+                "400": language.string("auth.page.missing"),
+                "401": language.string("auth.page.incorrect"),
+                "429": language.string("auth.page.rateLimited"),
+            ]
+            if let url = Bundle.main.url(forResource: language.rawValue, withExtension: "json"),
+               let data = try? Data(contentsOf: url), let pack = try? JSONSerialization.jsonObject(with: data) {
+                config["packName"] = language.rawValue
+                config["pack"] = pack
+            }
+        }
+        guard let data = try? JSONSerialization.data(withJSONObject: config) else { return "" }
+        return "window.__trNativeConfig = " + String(decoding: data, as: UTF8.self) + ";"
     }
 
     func reload() {
         loadError = nil
-        if webView.url == nil { load(startURL) } else { webView.reload() }
+        if webView.url == nil { start() } else { webView.reload() }
     }
 
     private func load(_ url: URL) {
@@ -169,6 +218,27 @@ final class ViewerModel: NSObject, ObservableObject {
             break
         }
     }
+
+    /// Token requests from bridge.js. Only the main frame of this host gets an answer.
+    fileprivate func receiveAuth(_ body: Any, from frame: WKFrameInfo) -> String? {
+        let sender = frame.securityOrigin
+        let defaultPort = origin.scheme == "https" ? 443 : 80
+        guard frame.isMainFrame, sender.protocol == origin.scheme, sender.host == origin.host,
+              (sender.port == 0 ? defaultPort : sender.port) == (origin.port ?? defaultPort),
+              let dict = body as? [String: Any] else { return nil }
+        let token = dict["token"] as? String ?? ""
+        switch dict["type"] as? String {
+        case "next":
+            return tokens.nextCandidate()
+        case "result" where !token.isEmpty:
+            return tokens.finished(token, status: dict["status"] as? Int ?? 0)
+        case "typed" where !token.isEmpty:
+            tokens.accepted(token)
+            return nil
+        default:
+            return nil
+        }
+    }
 }
 
 extension ViewerModel: WKNavigationDelegate, WKUIDelegate {
@@ -183,6 +253,19 @@ extension ViewerModel: WKNavigationDelegate, WKUIDelegate {
         if navigationAction.navigationType == .linkActivated, ["http", "https"].contains(url.scheme ?? "") {
             UIApplication.shared.open(url)
         }
+        decisionHandler(.cancel)
+    }
+
+    // The host answers refused page loads with bare JSON; show a readable message instead.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+                 decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        guard navigationResponse.isForMainFrame,
+              let status = (navigationResponse.response as? HTTPURLResponse)?.statusCode, status >= 400 else {
+            decisionHandler(.allow)
+            return
+        }
+        isLoading = false
+        loadError = status == 429 ? L("auth.rateLimited.message") : L("error.http", status)
         decisionHandler(.cancel)
     }
 
@@ -206,8 +289,24 @@ extension ViewerModel: WKNavigationDelegate, WKUIDelegate {
     private func fail(_ error: Error) {
         let nsError = error as NSError
         if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled { return }
+        // "Frame load interrupted": we cancelled it in decidePolicyFor and already said why.
+        if nsError.domain == "WebKitErrorDomain" && nsError.code == 102 { return }
         isLoading = false
-        loadError = error.localizedDescription
+        loadError = Self.message(for: nsError)
+    }
+
+    /// System error text follows the phone's language, not the app's, so use our own.
+    private static func message(for error: NSError) -> String {
+        guard error.domain == NSURLErrorDomain else { return L("error.generic", error.code) }
+        switch error.code {
+        case NSURLErrorNotConnectedToInternet: return L("error.offline")
+        case NSURLErrorCannotConnectToHost: return L("error.refused")
+        case NSURLErrorTimedOut: return L("error.timeout")
+        case NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed: return L("error.notFound")
+        case NSURLErrorNetworkConnectionLost: return L("error.lost")
+        case NSURLErrorClientCertificateRequired ... NSURLErrorSecureConnectionFailed: return L("error.secure")
+        default: return L("error.generic", error.code)
+        }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -242,9 +341,9 @@ extension ViewerModel: WKNavigationDelegate, WKUIDelegate {
         }
         let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
         if cancellable {
-            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completion(false) })
+            alert.addAction(UIAlertAction(title: L("common.cancel"), style: .cancel) { _ in completion(false) })
         }
-        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completion(true) })
+        alert.addAction(UIAlertAction(title: L("common.ok"), style: .default) { _ in completion(true) })
         presenter.present(alert, animated: true)
     }
 }
@@ -265,5 +364,18 @@ private final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         let body = message.body
         MainActor.assumeIsolated { target?.receive(body) }
+    }
+}
+
+/// Answers bridge.js's token requests (its postMessage returns a promise).
+private final class WeakAuthHandler: NSObject, WKScriptMessageHandlerWithReply {
+    weak var target: ViewerModel?
+    init(_ target: ViewerModel) { self.target = target }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        let body = message.body
+        let frame = message.frameInfo
+        replyHandler(MainActor.assumeIsolated { target?.receiveAuth(body, from: frame) }, nil)
     }
 }

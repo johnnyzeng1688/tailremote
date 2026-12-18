@@ -53,14 +53,14 @@ final class QRScannerController: UIViewController, AVCaptureMetadataOutputObject
     }
 
     private func showDenied() {
-        messageLabel.text = "Camera access is off. Allow it in Settings > TailRemote, or type the address instead."
+        messageLabel.text = L("scan.denied")
     }
 
     private func configure() {
         guard let device = AVCaptureDevice.default(for: .video),
               let input = try? AVCaptureDeviceInput(device: device),
               session.canAddInput(input) else {
-            messageLabel.text = "No camera available."
+            messageLabel.text = L("scan.noCamera")
             return
         }
         session.addInput(input)
@@ -75,7 +75,7 @@ final class QRScannerController: UIViewController, AVCaptureMetadataOutputObject
         layer.frame = view.bounds
         view.layer.insertSublayer(layer, at: 0)
         previewLayer = layer
-        messageLabel.text = "Point the camera at the QR code shown by TailRemote on your Mac."
+        messageLabel.text = L("scan.hint")
 
         let session = self.session
         DispatchQueue.global(qos: .userInitiated).async { session.startRunning() }

@@ -32,10 +32,13 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<!-- iOS picks permission text by the phone's language, not the app's, so it is in both languages. -->
 	<key>NSCameraUsageDescription</key>
-	<string>The camera is used only to scan the TailRemote QR code shown on your computer.</string>
+	<string>相机仅用于扫描电脑上 TailRemote 显示的二维码。
+The camera is used only to scan the QR code TailRemote shows on your computer.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>TailRemote connects to your computer on the local network or over Tailscale.</string>
+	<string>TailRemote 需要通过本地网络或 Tailscale 连接你的电脑。
+TailRemote connects to your computer on the local network or over Tailscale.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

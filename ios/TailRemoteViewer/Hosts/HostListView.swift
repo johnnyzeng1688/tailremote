@@ -10,10 +10,12 @@ struct Connection: Identifiable {
 
 struct HostListView: View {
     @EnvironmentObject private var store: HostStore
+    @EnvironmentObject private var languages: LanguageSettings
     @State private var address = ""
     @State private var error: String?
     @State private var scanning = false
     @State private var scannedCode: String?
+    @State private var rescan = false
     @State private var connection: Connection?
     @State private var renaming: HostEntry?
     @State private var newName = ""
@@ -23,7 +25,7 @@ struct HostListView: View {
             List {
                 Section {
                     HStack {
-                        TextField("mac.tailnet.ts.net:7443 or 192.168.1.20:7444", text: $address)
+                        TextField(L("hosts.address.placeholder"), text: $address)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .keyboardType(.URL)
@@ -35,21 +37,21 @@ struct HostListView: View {
                             Image(systemName: "qrcode.viewfinder")
                         }
                         .buttonStyle(.borderless)
-                        .accessibilityLabel("Scan QR code")
+                        .accessibilityLabel(L("scan.button"))
                     }
-                    Button("Connect", action: connectTyped)
+                    Button(L("hosts.connect"), action: connectTyped)
                         .disabled(address.trimmingCharacters(in: .whitespaces).isEmpty)
                     if let error {
                         Text(error).font(.footnote).foregroundStyle(.red)
                     }
                 } header: {
-                    Text("Host address")
+                    Text(L("hosts.address.header"))
                 } footer: {
-                    Text("Use the address shown in TailRemote on your Mac: the Tailscale link (https://…ts.net) or the Direct Network link / QR code.")
+                    Text(L("hosts.address.footer"))
                 }
 
                 if !store.hosts.isEmpty {
-                    Section("Recent") {
+                    Section(L("hosts.recent")) {
                         ForEach(store.hosts) { host in
                             Button {
                                 open(host.url)
@@ -60,18 +62,39 @@ struct HostListView: View {
                                 }
                             }
                             .contextMenu {
-                                Button("Rename") {
+                                Button(L("hosts.rename")) {
                                     newName = host.name
                                     renaming = host
                                 }
-                                Button("Copy Address") { UIPasteboard.general.string = host.url }
+                                Button(L("hosts.copyAddress")) { UIPasteboard.general.string = host.url }
+                            }
+                            // Not .onDelete: the system's button follows the phone's language.
+                            .swipeActions(edge: .trailing) {
+                                Button(L("hosts.delete"), role: .destructive) { store.remove(host) }
                             }
                         }
-                        .onDelete { store.remove(at: $0) }
                     }
+                }
+
+                Section {
+                } footer: {
+                    Text(Self.versionText).frame(maxWidth: .infinity)
                 }
             }
             .navigationTitle("TailRemote")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Picker(L("language.label"), selection: $languages.language) {
+                            ForEach(AppLanguage.allCases) { Text($0.displayName).tag($0) }
+                        }
+                    } label: {
+                        Label(languages.language.displayName, systemImage: "globe").labelStyle(.titleAndIcon)
+                    }
+                    .accessibilityLabel(L("language.label"))
+                    .accessibilityValue(languages.language.displayName)
+                }
+            }
         }
         .sheet(isPresented: $scanning, onDismiss: openScannedCode) {
             NavigationStack {
@@ -80,26 +103,38 @@ struct HostListView: View {
                     scanning = false
                 }
                 .ignoresSafeArea()
-                .navigationTitle("Scan QR Code")
+                .navigationTitle(L("scan.button"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { scanning = false }
+                        Button(L("common.cancel")) { scanning = false }
                     }
                 }
             }
         }
-        .alert("Rename Host", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-            TextField("Name", text: $newName)
-            Button("Save") {
+        .alert(L("hosts.rename.title"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField(L("hosts.rename.field"), text: $newName)
+            Button(L("common.save")) {
                 if let renaming { store.rename(renaming, to: newName) }
                 renaming = nil
             }
-            Button("Cancel", role: .cancel) { renaming = nil }
+            Button(L("common.cancel"), role: .cancel) { renaming = nil }
         }
-        .fullScreenCover(item: $connection) { connection in
-            ViewerScreen(url: connection.url)
+        .fullScreenCover(item: $connection, onDismiss: scanAgainIfAsked) { connection in
+            ViewerScreen(url: connection.url, tokenStore: store.tokens) { rescan = true }
         }
+    }
+
+    private static var versionText: String {
+        let info = Bundle.main.infoDictionary
+        return L("hosts.version", info?["CFBundleShortVersionString"] as? String ?? "",
+                 info?["CFBundleVersion"] as? String ?? "")
+    }
+
+    private func scanAgainIfAsked() {
+        guard rescan else { return }
+        rescan = false
+        scanning = true
     }
 
     /// Runs after the scanner sheet has fully closed, so the viewer can be presented.
@@ -109,7 +144,7 @@ struct HostListView: View {
         if HostEntry.parse(code) != nil {
             open(code)
         } else {
-            error = "That QR code is not a TailRemote address."
+            error = L("scan.invalid")
         }
     }
 
@@ -119,7 +154,7 @@ struct HostListView: View {
 
     private func open(_ raw: String) {
         guard let url = HostEntry.parse(raw) else {
-            error = "Enter an address like https://mac.tailnet.ts.net:7443"
+            error = L("hosts.address.invalid")
             return
         }
         error = nil

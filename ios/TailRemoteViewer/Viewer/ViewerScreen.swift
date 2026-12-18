@@ -8,8 +8,12 @@ struct ViewerScreen: View {
     @State private var keyboardShown = false
     @State private var controlsHidden = false
 
-    init(url: URL) {
-        _model = StateObject(wrappedValue: ViewerModel(url: url))
+    /// Called after closing the viewer because the user wants to scan a new QR code.
+    private let onRescan: () -> Void
+
+    init(url: URL, tokenStore: TokenStoring, onRescan: @escaping () -> Void) {
+        _model = StateObject(wrappedValue: ViewerModel(url: url, tokenStore: tokenStore))
+        self.onRescan = onRescan
     }
 
     var body: some View {
@@ -49,7 +53,7 @@ struct ViewerScreen: View {
                         .foregroundStyle(.white)
                         .padding(12)
                 }
-                .accessibilityLabel("Show controls")
+                .accessibilityLabel(L("viewer.showControls"))
             }
         }
         .animation(.easeOut(duration: 0.2), value: keyboardShown)
@@ -59,25 +63,57 @@ struct ViewerScreen: View {
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { model.input.releaseAll() }
         }
+        .alert(
+            authNoticeTitle,
+            isPresented: Binding(get: { model.authNotice != nil }, set: { if !$0 { model.authNotice = nil } }),
+            presenting: model.authNotice
+        ) { notice in
+            if notice == .rejected {
+                Button(L("scan.button")) {
+                    onRescan()
+                    close()
+                }
+                // The page behind the alert shows its own token field.
+                Button(L("auth.enterToken"), role: .cancel) {}
+            } else {
+                Button(L("common.ok"), role: .cancel) {}
+            }
+        } message: { notice in
+            switch notice {
+            case .rejected: Text(L("auth.rejected.message"))
+            case .rateLimited: Text(L("auth.rateLimited.message"))
+            case .notSaved: Text(L("auth.notSaved.message"))
+            }
+        }
+    }
+
+    private var authNoticeTitle: String {
+        switch model.authNotice {
+        case .rateLimited: return L("auth.rateLimited.title")
+        case .notSaved: return L("auth.notSaved.title")
+        case .rejected, nil: return L("auth.rejected.title")
+        }
+    }
+
+    private func close() {
+        keyboardShown = false
+        model.disconnect()
+        dismiss()
     }
 
     private var controlStrip: some View {
         HStack(spacing: 18) {
-            Button {
-                keyboardShown = false
-                model.disconnect()
-                dismiss()
-            } label: {
+            Button(action: close) {
                 Image(systemName: "xmark")
             }
-            .accessibilityLabel("Disconnect")
+            .accessibilityLabel(L("viewer.disconnect"))
 
             displayMenu
 
             Circle()
                 .fill(model.input.channelOpen ? Color.green : Color.orange)
                 .frame(width: 8, height: 8)
-                .accessibilityLabel(model.input.channelOpen ? "Connected" : "Connecting")
+                .accessibilityLabel(L(model.input.channelOpen ? "viewer.connected" : "viewer.connecting"))
 
             Text(title)
                 .font(.footnote)
@@ -91,21 +127,21 @@ struct ViewerScreen: View {
             } label: {
                 Image(systemName: "arrow.clockwise")
             }
-            .accessibilityLabel("Reload")
+            .accessibilityLabel(L("viewer.reload"))
 
             Button {
                 withAnimation { controlsHidden = true }
             } label: {
                 Image(systemName: "chevron.down")
             }
-            .accessibilityLabel("Hide controls")
+            .accessibilityLabel(L("viewer.hideControls"))
 
             Button {
                 keyboardShown.toggle()
             } label: {
                 Image(systemName: keyboardShown ? "keyboard.fill" : "keyboard")
             }
-            .accessibilityLabel(keyboardShown ? "Hide keyboard" : "Show keyboard")
+            .accessibilityLabel(L(keyboardShown ? "viewer.hideKeyboard" : "viewer.showKeyboard"))
         }
         .font(.system(size: 18, weight: .medium))
         .foregroundStyle(.white)
@@ -126,7 +162,7 @@ struct ViewerScreen: View {
     private var displayMenu: some View {
         Menu {
             if model.displays.isEmpty {
-                Text("No displays yet")
+                Text(L("displays.none"))
             }
             ForEach(model.displays) { display in
                 Button {
@@ -144,7 +180,7 @@ struct ViewerScreen: View {
             Button {
                 model.refreshStatus()
             } label: {
-                Label("Refresh Displays", systemImage: "arrow.clockwise")
+                Label(L("displays.refresh"), systemImage: "arrow.clockwise")
             }
         } label: {
             HStack(spacing: 4) {
@@ -154,7 +190,7 @@ struct ViewerScreen: View {
                 }
             }
         }
-        .accessibilityLabel("Displays")
+        .accessibilityLabel(L("displays.label"))
     }
 
     @ViewBuilder
@@ -162,9 +198,9 @@ struct ViewerScreen: View {
         if let error = model.loadError {
             VStack(spacing: 12) {
                 Image(systemName: "wifi.exclamationmark").font(.largeTitle)
-                Text("Can't reach \(model.origin.host ?? "the host")").font(.headline)
+                Text(L("error.title", model.origin.host ?? "")).font(.headline)
                 Text(error).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                Button("Try Again") { model.reload() }
+                Button(L("error.retry")) { model.reload() }
                     .buttonStyle(.borderedProminent)
             }
             .padding(24)

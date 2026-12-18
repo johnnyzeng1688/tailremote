@@ -12,40 +12,49 @@ struct KeyBarView: View {
 
     private struct BarKey: Identifiable {
         let code: String
+        /// Symbol or key name as printed on the key, or a `key.*` string to translate.
         let label: String
+        let spoken: String
         var id: String { code }
     }
 
     private static let keys: [BarKey] = [
-        BarKey(code: "Escape", label: "esc"), BarKey(code: "Tab", label: "tab"),
-        BarKey(code: "ArrowLeft", label: "←"), BarKey(code: "ArrowUp", label: "↑"),
-        BarKey(code: "ArrowDown", label: "↓"), BarKey(code: "ArrowRight", label: "→"),
-        BarKey(code: "Backspace", label: "⌫"), BarKey(code: "Delete", label: "del"),
-        BarKey(code: "Enter", label: "⏎"), BarKey(code: "Home", label: "home"),
-        BarKey(code: "End", label: "end"), BarKey(code: "PageUp", label: "pg↑"),
-        BarKey(code: "PageDown", label: "pg↓"),
-    ] + (1...12).map { BarKey(code: "F\($0)", label: "F\($0)") }
+        BarKey(code: "Escape", label: "esc", spoken: "key.escape.a11y"),
+        BarKey(code: "Tab", label: "tab", spoken: "key.tab.a11y"),
+        BarKey(code: "ArrowLeft", label: "←", spoken: "key.left.a11y"),
+        BarKey(code: "ArrowUp", label: "↑", spoken: "key.up.a11y"),
+        BarKey(code: "ArrowDown", label: "↓", spoken: "key.down.a11y"),
+        BarKey(code: "ArrowRight", label: "→", spoken: "key.right.a11y"),
+        BarKey(code: "Backspace", label: "⌫", spoken: "key.backspace.a11y"),
+        BarKey(code: "Delete", label: "key.delete", spoken: "key.delete.a11y"),
+        BarKey(code: "Enter", label: "⏎", spoken: "key.enter.a11y"),
+        BarKey(code: "Home", label: "key.home", spoken: "key.home.a11y"),
+        BarKey(code: "End", label: "key.end", spoken: "key.end.a11y"),
+        BarKey(code: "PageUp", label: "key.pageUp", spoken: "key.pageUp.a11y"),
+        BarKey(code: "PageDown", label: "key.pageDown", spoken: "key.pageDown.a11y"),
+    ] + (1...12).map { BarKey(code: "F\($0)", label: "F\($0)", spoken: "F\($0)") }
 
     var body: some View {
         VStack(spacing: 6) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(Self.keys) { key in
-                        KeyButton(label: key.label) { input.tap(key.code) }
+                        KeyButton(label: L(key.label), spoken: L(key.spoken)) { input.tap(key.code) }
                     }
                 }
                 .padding(.horizontal, 8)
             }
             HStack(spacing: 6) {
                 ForEach(ModifierKey.allCases) { key in
-                    ModifierButton(label: key.label(platform: platform), state: input.latch(key)) {
+                    ModifierButton(label: key.label(platform: platform), spoken: key.spokenName(platform: platform),
+                                   state: input.latch(key)) {
                         input.toggle(key)
                     }
                 }
                 let prefix = shortcutModifier.label(platform: platform)
                 let joiner = shortcutModifier == .command ? "" : "+"
-                KeyButton(label: prefix + joiner + "C") { input.combo(shortcutModifier, "KeyC") }
-                KeyButton(label: prefix + joiner + "V") { input.combo(shortcutModifier, "KeyV") }
+                KeyButton(label: prefix + joiner + "C", spoken: L("key.copy.a11y")) { input.combo(shortcutModifier, "KeyC") }
+                KeyButton(label: prefix + joiner + "V", spoken: L("key.paste.a11y")) { input.combo(shortcutModifier, "KeyV") }
                 Spacer(minLength: 0)
                 Button(action: onHideKeyboard) {
                     Image(systemName: "keyboard.chevron.compact.down")
@@ -53,7 +62,7 @@ struct KeyBarView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.white)
-                .accessibilityLabel("Hide keyboard")
+                .accessibilityLabel(L("viewer.hideKeyboard"))
             }
             .padding(.horizontal, 8)
         }
@@ -65,6 +74,7 @@ struct KeyBarView: View {
 
 private struct KeyButton: View {
     let label: String
+    let spoken: String
     let action: () -> Void
 
     var body: some View {
@@ -78,11 +88,13 @@ private struct KeyButton: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(.white)
+        .accessibilityLabel(spoken)
     }
 }
 
 private struct ModifierButton: View {
     let label: String
+    let spoken: String
     let state: RemoteInput.Latch
     let action: () -> Void
 
@@ -101,7 +113,8 @@ private struct ModifierButton: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(state == .off ? Color.white : Color.black)
-        .accessibilityValue(state == .off ? "off" : (state == .once ? "next key" : "locked"))
+        .accessibilityLabel(spoken)
+        .accessibilityValue(L(state == .off ? "modifier.off" : (state == .once ? "modifier.once" : "modifier.locked")))
     }
 
     private var background: Color {
