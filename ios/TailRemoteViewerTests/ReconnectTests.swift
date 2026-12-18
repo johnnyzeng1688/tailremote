@@ -42,7 +42,7 @@ final class ReconnectTests: XCTestCase {
     }
 
     private func wait(_ what: String, _ condition: () async -> Bool) async {
-        for _ in 0..<150 {
+        for _ in 0..<300 { // the first web view on a cold simulator is slow
             if await condition() { return }
             try? await Task.sleep(for: .milliseconds(100))
         }
@@ -133,8 +133,10 @@ final class ReconnectTests: XCTestCase {
         tokens.set("ABC123", for: origin)
         let title = "document.getElementById('connectionTitle').textContent"
         let chinese = open(host.url)
-        await wait("Chinese page") { await js(chinese, title).hasPrefix("这是") }
+        await connected(chinese)
+        await wait("Chinese page") { await js(chinese, title).contains("本机桌面") }
         let english = open(host.url, language: .english)
+        await connected(english)
         await wait("English page") { await js(english, title).hasPrefix("This is your own desktop") }
     }
 }

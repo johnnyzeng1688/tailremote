@@ -106,10 +106,12 @@ jobs:
           found = [(r, d["name"], d["udid"]) for r, ds in json.load(sys.stdin)["devices"].items()
                    if "iOS" in r for d in ds if d["name"].startswith("iPhone")]
           print(max(found)[2])')
+          xcrun simctl boot "$id" & # boots while the tests compile
           xcodebuild test \
             -project TailRemoteViewer.xcodeproj \
             -scheme TailRemoteViewer \
             -destination "id=$id" \
+            -parallel-testing-enabled NO \
             -derivedDataPath build | tee test.log | grep -E "error:|Test [Cc]ase|Executed|\*\* TEST"
 
       - name: Show the log of a failed test run

@@ -122,8 +122,8 @@ protocol and needs no host changes:
   to the host's `/api/auth` and repeats the request. Direct Network is plain HTTP, so use it only
   on networks you trust.
 - The page's language comes from `navigator.languages`, which the bridge sets to the app's
-  language. If the translation CDN can't be reached, the copy of `web/i18n/zh-Hans.json` in the
-  app is used.
+  language. The app supplies its bundled copy of `web/i18n/zh-Hans.json` as the page's cached
+  translations, so Chinese also works without internet access.
 - The keyboard is a hidden native `UITextField`. Its input goes over that data channel in the
   host's own wire format (the same bytes `web/input-sender.js` and `web/input-touch.js` send):
   - keys: a binary frame `[0x05 down | 0x06 up, modifiers, repeat, length, UTF-8 DOM code]`,

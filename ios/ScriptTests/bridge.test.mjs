@@ -22,13 +22,14 @@ function load({ fetch = async () => new Response('{}'), auth, config } = {}) {
   const posted = [];
   const asked = [];
   class Navigator {}
+  class Storage { getItem() { return null; } }
   const context = {
     TextEncoder, Response, setTimeout, console, Navigator, navigator: new Navigator(),
     location: { pathname: '/display/2' },
     history: { pushState(a, b, path) { context.location.pathname = path; } },
     PopStateEvent: class { constructor(type) { this.type = type; } },
     document: { readyState: 'complete', getElementById: () => null, head: { appendChild() {} }, createElement: () => ({}) },
-    localStorage: { getItem: () => null },
+    Storage, localStorage: new Storage(),
     RTCPeerConnection: class { createDataChannel() { return channel(); } },
     dispatchEvent: () => {}, fetch, __trNativeConfig: config,
     webkit: { messageHandlers: {
@@ -116,16 +117,17 @@ test('a token typed into the page is reported only if accepted', async () => {
   assert.deepEqual(asked, [{ type: 'typed', token: 'GOOD' }]);
 });
 
-test('page language follows the app, with a bundled pack when the CDN is unreachable', async () => {
+test('page language follows the app, using the bundled translations', () => {
   const { context } = load({
-    fetch: async () => { throw new TypeError('offline'); },
     config: { language: 'zh-CN', packName: 'zh-Hans', pack: { 'conn.connect': '连接' } },
   });
   assert.equal(context.navigator.language, 'zh-CN');
   assert.deepEqual([...context.navigator.languages], ['zh-CN']);
   assert.equal(context.__trNativeConfig, undefined);
-  const pack = await context.fetch('https://dl.tailremote.com/i18n/zh-Hans.json?v=1');
-  assert.deepEqual(await pack.json(), { 'conn.connect': '连接' });
+  // Same key format as storageKey() in web/i18n.js.
+  assert.match(fs.readFileSync(new URL('../../web/i18n.js', import.meta.url), 'utf8'), /STORAGE_PREFIX = 'tailremote\.i18n\.'/);
+  assert.equal(context.localStorage.getItem('tailremote.i18n.zh-Hans.abc'), '{"conn.connect":"连接"}');
+  assert.equal(context.localStorage.getItem('tailremote.lastDisplay'), null);
 });
 
 test('every localized string exists in both languages with the same placeholders', () => {

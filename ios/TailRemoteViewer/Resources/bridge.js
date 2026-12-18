@@ -23,8 +23,19 @@
     }
   }
 
+  // The page downloads translations from a CDN and draws its first messages in English until
+  // they arrive. It reads its localStorage cache first, so offer the app's bundled copy there
+  // when the cache is empty: right language from the first message, also without internet.
+  if (config.pack && config.packName) {
+    const prefix = 'tailremote.i18n.' + config.packName + '.';
+    const pack = JSON.stringify(config.pack);
+    const getItem = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      return getItem.call(this, key) ?? (String(key).startsWith(prefix) ? pack : null);
+    };
+  }
+
   const nativeFetch = window.fetch.bind(window);
-  const PACK_WAIT_MS = 1500;
   let authRun = null;
   let authGeneration = 0;
 
@@ -82,19 +93,8 @@
     });
   }
 
-  // Translations normally come from a CDN that matches the host's version. Fall back to
-  // the copy in the app when the phone can't reach it, e.g. on a LAN without internet.
-  function fetchPack(input, init) {
-    const bundled = () => new Response(JSON.stringify(config.pack), { headers: { 'Content-Type': 'application/json' } });
-    const remote = nativeFetch(input, init).then((r) => (r.ok ? r : bundled()), bundled);
-    return Promise.race([remote, new Promise((resolve) => setTimeout(() => resolve(bundled()), PACK_WAIT_MS))]);
-  }
-
   window.fetch = async function (input, init) {
     if (typeof input !== 'string') return nativeFetch(input, init);
-    if (config.pack && config.packName && input.split('?')[0].endsWith('/' + config.packName + '.json')) {
-      return fetchPack(input, init);
-    }
     if (!input.startsWith('/api/')) return nativeFetch(input, init);
     if (input === '/api/auth') return pageSignIn(input, init);
     const generation = authGeneration;
